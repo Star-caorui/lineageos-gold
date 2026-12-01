@@ -19,7 +19,7 @@ Unofficial LineageOS for the Redmi Note 13 5G. Builds: userdebug, signed with ou
 ## Installing
 
 - Unlock the bootloader first. Do not relock it while this is installed.
-- The package also writes the firmware: tee, modem and seven more partitions, taken from Global `OS3.0.5.0.VNQMIXM`. It leaves the preloader and lk as they are; 2026102601 and earlier also wrote the preloader.
+- The package also writes the firmware: tee, modem and seven more partitions, taken from Global `OS3.0.6.0.VNQMIXM`. It leaves the preloader and lk as they are; 2026102601 and earlier also wrote the preloader.
 - The device has A/B slots. If the new system does not start, the phone returns to the old one.
 - If you installed one of our early ROMs, you will very likely need to wipe data.
 - Coming from a system with Google apps (stock, or another ROM with them), run `fastboot erase frp` before installing. Factory Reset Protection is on, as on stock, and without Google apps this build cannot clear what such a system left on the FRP partition: the setup wizard could not set a screen lock.
