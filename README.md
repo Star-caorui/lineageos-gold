@@ -121,7 +121,7 @@ The rows are the items of LineageOS's [device support requirements](https://gith
 | `updates/rk/` | The lists the Updater app reads, one per published 24.0 build signed with our release keys (rk) |
 | `updates/` | The lists of the earlier builds, signed with test keys. They are no longer updated |
 
-A 24.0 build asks for `updates/rk/<its ro.build.version.incremental>.json`. When a release is published, `.github/workflows/publish.yml` runs `ci/update-lists.py`, which rewrites the lists of the builds before it so that every one of them is offered the new full package, and commits the lists to `main`.
+A 24.0 build asks for `updates/rk/<its ro.build.version.incremental>.json`. When a release is published, `.github/workflows/publish.yml` runs `ci/update-lists.py`, which rewrites the lists of the builds from 2026111201 on so that each is offered the new full package, and commits the lists to `main`. Builds before 2026111201 keep being offered 2026111201 and come to newer releases from there: they cannot install a package that writes the lk or the preloader.
 
 Builds signed with test keys ask for `updates/<incremental>.json` instead. A test-keys build cannot install a package signed with our keys, so these lists stay as they are; to move to a release-keys build, wipe data in recovery first (Factory reset, then Format data), then install it from recovery. Wiping after installing undoes the install: the phone has virtual A/B, and recovery leaves most of an update to be merged on the first boot.
 

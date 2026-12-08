@@ -4,6 +4,8 @@
 The app asks for updates/rk/<its own ro.build.version.incremental>.json. After this runs, the list
 of every build published before the new one offers the new one: as an incremental package where
 one was made from that build, as the full package otherwise. The list of the new build is empty.
+With --since, only the builds from that one on are offered it; the lists of older builds are left
+as they are, so those update to a build that can install the new one first.
 
     ci/update-lists.py --url <where the packages are downloaded from> --version 24.0 \\
         full.zip [incremental.zip ...]
@@ -60,6 +62,7 @@ def main():
     parser.add_argument("--type", default="unofficial", help="ro.lineage.releasetype of the new build")
     parser.add_argument("--dir", default=pathlib.Path(__file__).resolve().parent.parent / "updates" / "rk",
                         type=pathlib.Path)
+    parser.add_argument("--since", help="incremental of the oldest build to offer the new one to")
     parser.add_argument("full", type=pathlib.Path)
     parser.add_argument("incremental", type=pathlib.Path, nargs="*")
     args = parser.parse_args()
@@ -79,6 +82,10 @@ def main():
 
     args.dir.mkdir(exist_ok=True)
     earlier = sorted(path for path in args.dir.glob("*.json") if path.stem != new)
+    if args.since:
+        earlier = [path for path in earlier if int(path.stem) >= int(args.since)]
+        if args.since not in {path.stem for path in earlier}:
+            sys.exit(f"no list for {args.since}")
     unknown = set(offers) - {path.stem for path in earlier}
     if unknown:
         sys.exit("no list for " + ", ".join(sorted(unknown)) + "; create an empty one first")
