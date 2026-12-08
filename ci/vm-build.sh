@@ -160,10 +160,23 @@ fi
 # otherwise a minute later. --force-sync because the source cache can have a path under another
 # project than the manifest now does (local_manifests used to swap a few for our forks), which repo
 # otherwise refuses to replace.
+# A project whose first fetch failed keeps a git directory with no refs and no "shallow" file, and
+# repo then takes it for one unshallowed by hand and fetches its whole history: prebuilts/rust came
+# down as 74 GiB instead of a few MB that way. Removing such directories makes the next pass fetch
+# them anew, shallow where the manifest says so.
+drop_failed_fetches() {
+  find .repo/projects -type d -name '*.git' -prune | while read -r g; do
+    [ -e "$g/shallow" ] && continue
+    [ -n "$(git --git-dir="$g" for-each-ref --count=1 2>/dev/null)" ] && continue
+    echo "fetch failed, will fetch again from scratch: ${g#.repo/projects/}"
+    rm -rf "$g"
+  done
+}
 for try in 1 2 3; do
   repo sync -n -c -q -j$(nproc) --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=5 --force-sync && break
   [ $try = 3 ] && exit 1
   say "fetch failed"
+  drop_failed_fetches
   [ $try = 1 ] && sign_in || { say "trying again in a minute"; sleep 60; }
 done
 C1b=$(counters)

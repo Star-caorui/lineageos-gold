@@ -17,6 +17,19 @@ BUCKET=gold-build-ci-osaka
 W=/work; SRC=$W/src
 say() { echo "== $(date +%H:%M:%S) $*"; }
 
+# A project whose first fetch failed keeps a git directory with no refs and no "shallow" file, and
+# repo then takes it for one unshallowed by hand and fetches its whole history: prebuilts/rust came
+# down as 74 GiB instead of a few MB that way. Removing such directories makes the next pass fetch
+# them anew, shallow where the manifest says so.
+drop_failed_fetches() {
+  find .repo/projects -type d -name '*.git' -prune | while read -r g; do
+    [ -e "$g/shallow" ] && continue
+    [ -n "$(git --git-dir="$g" for-each-ref --count=1 2>/dev/null)" ] && continue
+    echo "fetch failed, will fetch again from scratch: ${g#.repo/projects/}"
+    rm -rf "$g"
+  done
+}
+
 # The data disk, formatted the first time
 DEV=$1
 GCS=; command -v gcloud > /dev/null && gcloud storage ls gs://$BUCKET/ > /dev/null 2>&1 && GCS=1
@@ -60,8 +73,10 @@ if [ ! -f $W/.synced ]; then
   repo init -q -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs --depth=1
   [ -d .repo/local_manifests ] || git clone -q -b lineage-24.0 https://github.com/Star-caorui/local_manifests .repo/local_manifests
   # googlesource answers RESOURCE_EXHAUSTED to many fetches at once; a second, slower pass picks those up.
-  repo sync -c -q -j$(nproc) --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=5 --force-sync ||
+  repo sync -c -q -j$(nproc) --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=5 --force-sync || {
+    drop_failed_fetches
     repo sync -c -q -j4 --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=10 --force-sync
+  }
   device/xiaomi/gold/patches/apply.sh lineage
 
   touch $W/.synced
