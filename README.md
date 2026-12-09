@@ -14,7 +14,7 @@ Unofficial LineageOS for the Redmi Note 13 5G. Builds: userdebug, signed with ou
 
 | | Android | Latest build | |
 | --- | --- | --- | --- |
-| LineageOS 24.0 | 17 | [2026111201](https://github.com/Star-caorui/lineageos-gold/releases/tag/LineageOS-gold-Unofficial-24.0-Vanilla-2026111201) | Current |
+| LineageOS 24.0 | 17 | [2026120901](https://github.com/Star-caorui/lineageos-gold/releases/tag/LineageOS-gold-Unofficial-24.0-Vanilla-2026120901) | Current |
 
 ## Installing
 
