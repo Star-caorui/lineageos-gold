@@ -71,7 +71,7 @@ if [ ! -f $W/.synced ]; then
     cat .rc/repo.tar.* | tar -xf - && rm -rf .rc
   fi
   repo init -q -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs --depth=1
-  [ -d .repo/local_manifests ] || git clone -q -b lineage-24.0 https://github.com/Star-caorui/local_manifests .repo/local_manifests
+  [ -d .repo/local_manifests ] || git clone -q https://github.com/Star-caorui/lineageos-gold .repo/local_manifests
   # googlesource answers RESOURCE_EXHAUSTED to many fetches at once; a second, slower pass picks those up.
   repo sync -c -q -j$(nproc) --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=5 --force-sync || {
     drop_failed_fetches

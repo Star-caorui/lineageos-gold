@@ -1,11 +1,12 @@
 #!/bin/bash
 # Startup script of the build VM that .github/workflows/build.yml creates. It builds one LineageOS
-# package from source following local_manifests' README, puts the files in the bucket under
+# package from source following the README's Building section, puts the files in the bucket under
 # runs/<run id>/ and then idles: the workflow deletes the VM as soon as it sees the status, and
 # the VM's maximum run time deletes it if the workflow is gone.
 #
 # Instance metadata it reads: run-id, bucket, device-ref, vendor-ref, variant (user or
-# userdebug; userdebug when missing), sign-script (ci/sign.sh),
+# userdebug; userdebug when missing), local-manifest (gold.xml of the workflow's commit),
+# sign-script (ci/sign.sh),
 # check-script (ci/check-keys.py, which ci/sign.sh runs),
 # snapshot-url (optional: a manifest snapshot of an earlier build to rebuild it), sync-only (true:
 # stop after the sync).
@@ -140,7 +141,7 @@ if [ -n "$SNAPSHOT_URL" ]; then
   curl -sfo .repo/manifests/snapshot.xml "$SNAPSHOT_URL" || exit 1
   repo init -q -m snapshot.xml || exit 1
 else
-  git clone -q -b lineage-24.0 https://github.com/Star-caorui/local_manifests .repo/local_manifests || exit 1
+  mkdir -p .repo/local_manifests && md local-manifest > .repo/local_manifests/gold.xml || exit 1
   # Put each of our repositories at the ref asked for (a branch, a tag or a commit).
   python3 - .repo/local_manifests/gold.xml "$DEVICE_REF" "$VENDOR_REF" <<'EOF' || exit 1
 import sys, xml.etree.ElementTree as ET
@@ -185,7 +186,6 @@ repo manifest -r -o $STAGE/manifest-snapshot.xml || exit 1
 # The commit each of our repositories is built from, for the run's summary. Uploaded before the
 # "synced" line, which is what the workflow waits for to write it.
 {
-  [ -d .repo/local_manifests/.git ] && echo "local_manifests $(git -C .repo/local_manifests rev-parse HEAD)"
   for d in device/xiaomi/gold vendor/xiaomi/gold; do
     [ -d $d ] && echo "$(git -C $d config --get remote.$(git -C $d remote | head -1).projectname 2>/dev/null || echo $d) $(git -C $d rev-parse HEAD)"
   done
@@ -246,7 +246,7 @@ CSYNC=$!
 
 say "build"
 set +u
-# The kernel is prebuilt: the device tree takes it from device/xiaomi/gold-kernel, which local_manifests
+# The kernel is prebuilt: the device tree takes it from device/xiaomi/gold-kernel, which gold.xml
 # syncs at a tag of android_kernel_xiaomi_gold's release branch.
 source build/envsetup.sh
 breakfast gold $VARIANT || exit 1

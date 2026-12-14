@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="Star-caorui" fetch="https://github.com/Star-caorui" />
+
+  <project name="android_device_xiaomi_gold" path="device/xiaomi/gold" remote="Star-caorui" revision="lineage-24.0" />
+  <project name="android_vendor_xiaomi_gold" path="vendor/xiaomi/gold" remote="Star-caorui" revision="lineage-24.0" clone-depth="1" />
+  <project name="android_kernel_xiaomi_gold" path="device/xiaomi/gold-kernel" remote="Star-caorui" revision="refs/tags/kernel-2026120901" clone-depth="1" />
+
+  <project name="LineageOS/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" />
+  <project name="LineageOS/android_hardware_mediatek" path="hardware/mediatek" />
+  <project name="LineageOS/android_hardware_xiaomi" path="hardware/xiaomi" />
+</manifest>

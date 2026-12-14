@@ -5,7 +5,7 @@ Unofficial LineageOS for the Redmi Note 13 5G. Builds: userdebug, signed with ou
 | | |
 | --- | --- |
 | Downloads | [Releases](https://github.com/Star-caorui/lineageos-gold/releases) |
-| How to build | [local_manifests](https://github.com/Star-caorui/local_manifests) |
+| How to build | [Building](#building) |
 | Device tree | [android_device_xiaomi_gold](https://github.com/Star-caorui/android_device_xiaomi_gold), forked from [Dhterech's](https://github.com/Dhterech/android_device_xiaomi_gold) |
 | Kernel | [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold): the vendor modules, the device tree blob and its overlay, built from source the way stock's are ([they match stock's](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/OS3.0.5.0.VNQMIXM/verify)), on Google's GKI build, whose kernel and certified boot image go in unchanged; its Release workflow builds them with [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest) onto its `release` branch, which the ROM takes as prebuilt |
 | Proprietary files | [android_vendor_xiaomi_gold](https://github.com/Star-caorui/android_vendor_xiaomi_gold) |
@@ -111,10 +111,39 @@ The rows are the items of LineageOS's [device support requirements](https://gith
 - Density: 440 dpi; the stock OS uses 480.
 - Verity on the vendor image: off, as on the system image (the vbmeta image sets the hashtree disabled flag). With it on, every update would also have to compute the hash trees of the partitions it writes on the phone, which makes incremental updates much slower.
 
+## Building
+
+You need `repo` and `git-lfs`, plus the usual [LineageOS build dependencies](https://wiki.lineageos.org/devices/). This repository is the local manifest: repo reads `gold.xml` from it and leaves the other files alone.
+
+```sh
+repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
+git clone https://github.com/Star-caorui/lineageos-gold .repo/local_manifests
+repo sync -c
+device/xiaomi/gold/patches/apply.sh lineage
+
+source build/envsetup.sh
+breakfast gold userdebug
+m bacon
+```
+
+The output is in `out/target/product/gold/`.
+
+`gold.xml` adds these to LineageOS's manifest and replaces none of its projects:
+
+| Path | Repository |
+| --- | --- |
+| `device/xiaomi/gold` | the [device tree](https://github.com/Star-caorui/android_device_xiaomi_gold/tree/lineage-24.0) |
+| `vendor/xiaomi/gold` | the [proprietary files](https://github.com/Star-caorui/android_vendor_xiaomi_gold/tree/lineage-24.0), taken from Xiaomi's stock package; its README says which one and how to check them against it |
+| `device/xiaomi/gold-kernel` | the kernel, prebuilt: a tag of [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/release)'s `release` branch. To use another build, change the tag. To build the kernel from source instead, follow [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest/tree/lineage-24.0#readme) and point the device tree's `TARGET_KERNEL_DIR` at its output |
+| `device/mediatek/sepolicy_vndr`, `hardware/mediatek`, `hardware/xiaomi` | LineageOS |
+
+`apply.sh` commits the device tree's [platform patches](https://github.com/Star-caorui/android_device_xiaomi_gold/tree/lineage-24.0#platform-patches) to a few of LineageOS's projects. Run it after every `repo sync`.
+
 ## This repository
 
 | | |
 | --- | --- |
+| `gold.xml` | The local manifest, see [Building](#building) |
 | `.github/workflows/build.yml`, `ci/` | Build a package from source on a Google Cloud spot VM and make a draft release of it. Started by hand from the Actions tab. Each run keeps the whole log and the build tools' timing data, and its summary shows where the build time went and what it cost |
 | `.github/workflows/publish.yml`, `ci/update-lists.py` | Write the update lists |
 | [GitHub Issues](https://github.com/Star-caorui/lineageos-gold/issues) | Every known issue and request, reported or found, with its status |
