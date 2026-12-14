@@ -7,7 +7,7 @@ Unofficial LineageOS for the Redmi Note 13 5G. Builds: userdebug, signed with ou
 | Downloads | [Releases](https://github.com/Star-caorui/lineageos-gold/releases) |
 | How to build | [Building](#building) |
 | Device tree | [android_device_xiaomi_gold](https://github.com/Star-caorui/android_device_xiaomi_gold), forked from [Dhterech's](https://github.com/Dhterech/android_device_xiaomi_gold) |
-| Kernel | [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold): the vendor modules, the device tree blob and its overlay, built from source the way stock's are ([they match stock's](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/OS3.0.5.0.VNQMIXM/verify)), on Google's GKI build, whose kernel and certified boot image go in unchanged; its Release workflow builds them with [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest) onto its `release` branch, which the ROM takes as prebuilt |
+| Kernel | [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold): the vendor modules, the device tree blob and its overlay, built from source the way stock's are ([they match stock's](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/OS3.0.5.0.VNQMIXM/verify)), on Google's GKI build, whose kernel and certified boot image go in unchanged; its Release workflow builds them with its [`kleaf/`](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/lineage-24.0/kleaf#readme) onto its `release` branch, which the ROM takes as prebuilt |
 | Proprietary files | [android_vendor_xiaomi_gold](https://github.com/Star-caorui/android_vendor_xiaomi_gold) |
 
 ## Builds
@@ -134,7 +134,7 @@ The output is in `out/target/product/gold/`.
 | --- | --- |
 | `device/xiaomi/gold` | the [device tree](https://github.com/Star-caorui/android_device_xiaomi_gold/tree/lineage-24.0) |
 | `vendor/xiaomi/gold` | the [proprietary files](https://github.com/Star-caorui/android_vendor_xiaomi_gold/tree/lineage-24.0), taken from Xiaomi's stock package; its README says which one and how to check them against it |
-| `device/xiaomi/gold-kernel` | the kernel, prebuilt: a tag of [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/release)'s `release` branch. To use another build, change the tag. To build the kernel from source instead, follow [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest/tree/lineage-24.0#readme) and point the device tree's `TARGET_KERNEL_DIR` at its output |
+| `device/xiaomi/gold-kernel` | the kernel, prebuilt: a tag of [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/release)'s `release` branch. To use another build, change the tag. To build the kernel from source instead, follow [its `kleaf/` README](https://github.com/Star-caorui/android_kernel_xiaomi_gold/tree/lineage-24.0/kleaf#readme) |
 | `device/mediatek/sepolicy_vndr`, `hardware/mediatek`, `hardware/xiaomi` | LineageOS |
 
 `apply.sh` commits the device tree's [platform patches](https://github.com/Star-caorui/android_device_xiaomi_gold/tree/lineage-24.0#platform-patches) to a few of LineageOS's projects. Run it after every `repo sync`.
