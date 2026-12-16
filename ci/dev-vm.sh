@@ -49,7 +49,7 @@ if ! command -v repo > /dev/null; then
     squashfs-tools xsltproc zip zlib1g-dev python-is-python3 zstd age > /dev/null
   curl -sfo /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo && chmod +x /usr/local/bin/repo
   git config --global user.name Betterr
-  git config --global user.email 51264180+Star-caorui@users.noreply.github.com
+  git config --global user.email i@udp0.com
   git config --global color.ui false
   git lfs install --system > /dev/null
 fi
