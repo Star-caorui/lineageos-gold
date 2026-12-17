@@ -1,0 +1,61 @@
+name: Draft
+
+# Makes the draft release, and the attestation of where its files come from, out of the files a
+# Build run left in the bucket: for a run whose build went through but whose draft was not made.
+# Started by hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Build run whose files to release (the number in the run's address)
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+# With Build: both number the day's releases.
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+env:
+  PROJECT: gold-build
+  BUCKET: gold-build-ci-osaka
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/678283418661/locations/global/workloadIdentityPools/github/providers/lineageos-gold
+          service_account: gold-ci@gold-build.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Fetch the files
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ $RUN_ID =~ ^[0-9]+$ ]] || { echo "Not a run's number: $RUN_ID" >&2; exit 1; }
+          mkdir out
+          gcloud storage cp "gs://$BUCKET/runs/$RUN_ID/out/*" out/
+          ls -la out
+          cat out/build-info.txt
+
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ci/draft-release.sh out
+
+      - name: Sign where the files come from
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            out/*.zip
+            out/*.img
+            out/manifest-snapshot.xml
