@@ -20,11 +20,16 @@ VARIANT=$(md variant || echo userdebug); SNAPSHOT_URL=$(md snapshot-url || true)
 SYNC_ONLY=$(md sync-only || true)
 R=gs://$BUCKET/runs/$RUN
 LOG=/var/log/gold-build.log; STAGE=/out; SRC=/src  # not OUT: envsetup.sh sets that
-exec > >(tee -a $LOG) 2>&1
+# Everything goes to the log, which the workflow follows from the bucket. Only the steps (say) also
+# go to the script's own output: the guest agent copies that to the serial console line by line,
+# and the console takes some 10 kB/s. A build prints a line per action, about 60 MB with the
+# agent's prefix on each, and waited for the console: on 2026-11-05 no action finished and the CPUs
+# idled for 78 of the build's 166 minutes.
+exec 3>&1 >> $LOG 2>&1
 
 status() { echo "$1" | gcloud storage cp - $R/status --quiet; }
 START=$(date +%s)
-say() { local t=$(( $(date +%s) - START )); printf '== +%02d:%02d:%02d %s\n' $((t / 3600)) $((t / 60 % 60)) $((t % 60)) "$*"; }
+say() { local t=$(( $(date +%s) - START )); printf '== +%02d:%02d:%02d %s\n' $((t / 3600)) $((t / 60 % 60)) $((t % 60)) "$*" | tee /dev/fd/3; }
 finish() {
   local rc=$?
   gcloud storage cp $LOG $R/build.log --quiet
