@@ -1,15 +1,15 @@
 [
   {
-    "datetime": 1796733801,
+    "datetime": 1797515155,
     "files": [
       {
-        "filename": "LineageOS-gold-Unofficial-24.0-Vanilla-2026120901.zip",
+        "filename": "LineageOS-gold-Unofficial-24.0-Vanilla-2026121801.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "ota_property_files": "payload_metadata.bin:4981:119416,payload.bin:4981:1314757081,payload_properties.txt:1314762120:156,apex_info.pb:2175:1519,care_map.pb:3741:1193,metadata:69:677,metadata.pb:814:1313",
-        "sha256": "a44084b1258fd261b54fc9dbd72b4284c7f27c3575ce963438b969e598f5d042",
-        "size": 1314765049,
-        "url": "https://github.com/Star-caorui/lineageos-gold/releases/download/LineageOS-gold-Unofficial-24.0-Vanilla-2026120901/LineageOS-gold-Unofficial-24.0-Vanilla-2026120901.zip"
+        "ota_property_files": "payload_metadata.bin:4981:119644,payload.bin:4981:1317020767,payload_properties.txt:1317025806:156,apex_info.pb:2175:1519,care_map.pb:3741:1193,metadata:69:677,metadata.pb:814:1313",
+        "sha256": "d8fc0d5da85e267692056067a20a6c70625918f5a5ac7c90c7abc93a9c1977e0",
+        "size": 1317028735,
+        "url": "https://github.com/Star-caorui/lineageos-gold/releases/download/LineageOS-gold-Unofficial-24.0-Vanilla-2026121801/LineageOS-gold-Unofficial-24.0-Vanilla-2026121801.zip"
       }
     ],
     "type": "unofficial",
