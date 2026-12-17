@@ -122,16 +122,41 @@ cd $SRC
 # The newest .repo the bucket keeps (repo-cache/<platform security patch>/: a tar in 32 parts, made by
 # fetching the default groups without checking out). With it the fetch below brings only what changed
 # since; without it, or when it does not come down whole, the fetch brings everything.
+# The parts come down side by side, into memory where there is room for them, and tar unpacks them
+# in order as they arrive rather than after the last one. Each is checked against SHA256SUMS on
+# the way; a part that does not match fails the restore like one that did not come, and what was
+# unpacked by then is thrown away below.
+restore_cache() {  # <gs://.../repo-cache/<name>/> <directory for the parts>
+  local cache=$1 rc=$2 dl f h st
+  gcloud storage cp "${cache}SHA256SUMS" "${cache}info.txt" $rc/ --quiet || return 1
+  grep -q ' repo\.tar\.' $rc/SHA256SUMS || return 1
+  gcloud storage cp "${cache}repo.tar.*" $rc/ --quiet > /dev/null 2>&1 &
+  dl=$!
+  # gcloud writes a part as <name>_.gstmp and gives it its name once it is whole.
+  for f in $(grep -o 'repo\.tar\.[^ ]*$' $rc/SHA256SUMS | sort); do
+    until [ -f $rc/$f ]; do
+      if ! kill -0 $dl 2>/dev/null; then [ -f $rc/$f ] && break; exit 1; fi
+      sleep 0.2
+    done
+    (cd $rc && sha256sum $f > $f.sum) & h=$!
+    cat $rc/$f || exit 1
+    wait $h || exit 1
+    rm -f $rc/$f
+  done | tar -xf -
+  st=$?
+  kill $dl 2>/dev/null; wait $dl 2>/dev/null
+  [ $st = 0 ] || return 1
+  cat $rc/repo.tar.*.sum | sort | cmp -s - <(grep ' repo\.tar\.' $rc/SHA256SUMS | sort)
+}
 CACHE=$(gcloud storage ls gs://$BUCKET/repo-cache/ 2>/dev/null | sort | tail -1)
-if [ -n "$CACHE" ] && mkdir .rc && gcloud storage cp "${CACHE}*" .rc/ --quiet \
-    && (cd .rc && grep ' repo\.tar\.' SHA256SUMS | xargs -P $(nproc) -L 1 sh -c 'echo "$0  $1" | sha256sum -c --quiet -') \
-    && cat .rc/repo.tar.* | tar -xf -; then
+RC=.rc; [ "$(awk '/MemAvailable/ { print int($2 / 1048576) }' /proc/meminfo)" -ge 48 ] && RC=/dev/shm/rc
+if [ -n "$CACHE" ] && mkdir -p $RC && restore_cache "$CACHE" $RC; then
   say "source cache $(basename $CACHE): $(du -sh .repo | cut -f1)"
   # For the clean-up's table of what the bucket holds.
-  crev=$(grep -s '^vendor_lineage=' .rc/info.txt | cut -d= -f2)
+  crev=$(grep -s '^vendor_lineage=' $RC/info.txt | cut -d= -f2)
   {
     echo "cache=$(basename $CACHE)"
-    echo "cache_made=$(grep -s '^date=' .rc/info.txt | cut -d= -f2 | cut -c1-10)"
+    echo "cache_made=$(grep -s '^date=' $RC/info.txt | cut -d= -f2 | cut -c1-10)"
     echo "cache_vendor_lineage=$crev"
     echo "cache_commit_date=$(git --git-dir=.repo/projects/vendor/lineage.git log -1 --format=%cs $crev 2>/dev/null)"
   } > $STAGE/storage.txt
@@ -139,7 +164,7 @@ else
   [ -n "$CACHE" ] && say "source cache $(basename $CACHE) did not come down, fetching everything"
   rm -rf .repo
 fi
-rm -rf .rc
+rm -rf $RC
 C1a=$(counters)
 repo init -q -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs --depth=1 || exit 1
 if [ -n "$SNAPSHOT_URL" ]; then
