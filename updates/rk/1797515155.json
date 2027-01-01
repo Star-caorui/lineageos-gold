@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1798816813,
+    "files": [
+      {
+        "filename": "LineageOS-gold-Unofficial-24.0-Vanilla-2027010201.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "payload_metadata.bin:4967:114292,payload.bin:4967:1202183685,payload_properties.txt:1202188710:156,apex_info.pb:2175:1519,care_map.pb:3741:1179,metadata:69:677,metadata.pb:814:1313",
+        "sha256": "9745c9e3b0863f4b27f81b35c9c9766a3bf69f2964821aa21a4b9da19ed56189",
+        "size": 1202191639,
+        "url": "https://github.com/Star-caorui/lineageos-gold/releases/download/LineageOS-gold-Unofficial-24.0-Vanilla-2027010201/LineageOS-gold-Unofficial-24.0-Vanilla-2027010201.zip"
+      }
+    ],
+    "type": "unofficial",
+    "version": "24.0"
+  }
+]
